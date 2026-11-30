@@ -2,9 +2,6 @@
 
 Aplikasi desktop **Java Swing** untuk mencatat data tanaman dan jadwal perawatannya (penyiraman & pemupukan), dengan konsep **OOP**. Tugas UAS Pemrograman Berorientasi Objek, Informatika USK.
 
-![Data Tanaman](screenshots/data-tanaman.png)
-![Jadwal Perawatan](screenshots/jadwal-perawatan.png)
-
 ## Fitur
 
 - **Data Tanaman**: tambah tanaman (Hias/Buah) dan tampilkan saran perawatan otomatis.
