@@ -1,5 +1,5 @@
-
 import java.awt.*;
+import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -32,12 +32,19 @@ public class Main extends JFrame {
         }
     };
 
+    // Model daftar nama tanaman untuk combobox di halaman perawatan.
+    // Otomatis ikut berubah saat tanaman ditambah atau dihapus.
+    private DefaultComboBoxModel<String> modelNamaTanaman = new DefaultComboBoxModel<>();
+
     // Constructor untuk mengatur jendela aplikasi.
     public Main() {
         setTitle("Sistem Perawatan Tanaman");
         setSize(900, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+
+        // Memuat data yang tersimpan dari pemakaian sebelumnya.
+        muatData();
 
         // Membuat dua tab halaman aplikasi.
         JTabbedPane tabs = new JTabbedPane();
@@ -46,6 +53,44 @@ public class Main extends JFrame {
         tabs.addTab("Jadwal Perawatan", buatPanelPerawatan());
 
         add(tabs);
+    }
+
+    // Membaca data dari file lalu mengisi list, tabel, dan combobox.
+    private void muatData() {
+        try {
+            for (Tanaman t : PenyimpananData.muatTanaman()) {
+                daftarTanaman.add(t);
+                modelNamaTanaman.addElement(t.getNama());
+                modelTanaman.addRow(new Object[]{
+                        t.getNama(),
+                        t.getJenis(),
+                        t.getSaranPerawatan()
+                });
+            }
+
+            for (Perawatan p : PenyimpananData.muatPerawatan()) {
+                daftarPerawatan.add(p);
+                modelPerawatan.addRow(new Object[]{
+                        p.getJenisPerawatan(),
+                        p.getNamaTanaman(),
+                        p.getTanggal(),
+                        p.getCatatan()
+                });
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Gagal memuat data tersimpan: " + e.getMessage());
+        }
+    }
+
+    // Menyimpan data ke file. Dipanggil setiap kali data berubah.
+    private void simpanData() {
+        try {
+            PenyimpananData.simpan(daftarTanaman, daftarPerawatan);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                    this, "Gagal menyimpan data: " + e.getMessage());
+        }
     }
 
     // Halaman pertama: form dan tabel data tanaman.
@@ -62,12 +107,14 @@ public class Main extends JFrame {
                 new String[]{"Tanaman Hias", "Tanaman Buah"});
 
         JButton tombolTambah = new JButton("Tambah Tanaman");
+        JButton tombolHapus = new JButton("Hapus Tanaman");
 
         form.add(new JLabel("Nama Tanaman:"));
         form.add(inputNama);
         form.add(new JLabel("Jenis:"));
         form.add(pilihanJenis);
         form.add(tombolTambah);
+        form.add(tombolHapus);
 
         JTable tabel = new JTable(modelTanaman);
         tabel.setRowHeight(28);
@@ -88,6 +135,16 @@ public class Main extends JFrame {
                 return;
             }
 
+            // Validasi: nama tanaman tidak boleh sama (agar pilihan di combobox jelas).
+            for (Tanaman t : daftarTanaman) {
+                if (t.getNama().equalsIgnoreCase(nama)) {
+                    JOptionPane.showMessageDialog(
+                            this, "Tanaman dengan nama tersebut sudah ada.");
+                    inputNama.requestFocus();
+                    return;
+                }
+            }
+
             // Polimorfisme: Tanaman dapat berupa TanamanHias atau TanamanBuah.
             Tanaman tanaman;
 
@@ -98,6 +155,7 @@ public class Main extends JFrame {
             }
 
             daftarTanaman.add(tanaman);
+            modelNamaTanaman.addElement(tanaman.getNama());
 
             modelTanaman.addRow(new Object[]{
                     tanaman.getNama(),
@@ -105,11 +163,56 @@ public class Main extends JFrame {
                     tanaman.getSaranPerawatan()
             });
 
+            simpanData();
+
             inputNama.setText("");
             inputNama.requestFocus();
 
             JOptionPane.showMessageDialog(
                     this, "Data tanaman berhasil ditambahkan.");
+        });
+
+        // Berjalan saat tombol Hapus Tanaman diklik.
+        tombolHapus.addActionListener(e -> {
+
+            int baris = tabel.getSelectedRow();
+
+            if (baris == -1) {
+                JOptionPane.showMessageDialog(
+                        this, "Pilih tanaman yang ingin dihapus terlebih dahulu.");
+                return;
+            }
+
+            String nama = daftarTanaman.get(baris).getNama();
+
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                    this,
+                    "Hapus tanaman \"" + nama + "\"?\n"
+                            + "Jadwal perawatan tanaman ini juga akan ikut terhapus.",
+                    "Konfirmasi Hapus",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            // Hapus tanaman dari list, tabel, dan combobox.
+            daftarTanaman.remove(baris);
+            modelTanaman.removeRow(baris);
+            modelNamaTanaman.removeElement(nama);
+
+            // Hapus semua jadwal perawatan milik tanaman ini (dari belakang agar index aman).
+            for (int i = daftarPerawatan.size() - 1; i >= 0; i--) {
+                if (daftarPerawatan.get(i).getNamaTanaman().equalsIgnoreCase(nama)) {
+                    daftarPerawatan.remove(i);
+                    modelPerawatan.removeRow(i);
+                }
+            }
+
+            simpanData();
+
+            JOptionPane.showMessageDialog(
+                    this, "Data tanaman berhasil dihapus.");
         });
 
         return panel;
@@ -124,15 +227,16 @@ public class Main extends JFrame {
         // Form dengan 4 baris dan 2 kolom.
         JPanel form = new JPanel(new GridLayout(4, 2, 10, 10));
 
-        JTextField inputNama = new JTextField();
+        // Nama tanaman dipilih dari daftar tanaman yang sudah ditambahkan.
+        JComboBox<String> pilihanNama = new JComboBox<>(modelNamaTanaman);
         JTextField inputTanggal = new JTextField();
         JTextField inputCatatan = new JTextField();
 
         JComboBox<String> pilihanPerawatan = new JComboBox<>(
-                new String[]{"Penyiraman", "Pemupukan"});
+                new String[]{"Penyiraman", "Pemupukan", "Pemangkasan", "Penyiangan"});
 
         form.add(new JLabel("Nama Tanaman:"));
-        form.add(inputNama);
+        form.add(pilihanNama);
 
         form.add(new JLabel("Jenis Perawatan:"));
         form.add(pilihanPerawatan);
@@ -144,11 +248,13 @@ public class Main extends JFrame {
         form.add(inputCatatan);
 
         JButton tombolSimpan = new JButton("Simpan Jadwal");
+        JButton tombolHapusJadwal = new JButton("Hapus Jadwal");
 
         // Panel tombol.
         JPanel bagianTombol = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT));
 
+        bagianTombol.add(tombolHapusJadwal);
         bagianTombol.add(tombolSimpan);
 
         // Panel gabungan form dan tombol.
@@ -167,14 +273,22 @@ public class Main extends JFrame {
         // Berjalan saat tombol Simpan Jadwal diklik.
         tombolSimpan.addActionListener(e -> {
 
-            String nama = inputNama.getText().trim();
+            // Validasi: harus ada tanaman terdaftar terlebih dahulu.
+            if (pilihanNama.getSelectedItem() == null) {
+                JOptionPane.showMessageDialog(
+                        this, "Belum ada tanaman. Tambahkan tanaman di tab Data Tanaman dulu.");
+                return;
+            }
+
+            String nama = (String) pilihanNama.getSelectedItem();
             String tanggal = inputTanggal.getText().trim();
             String catatan = inputCatatan.getText().trim();
 
-            // Validasi nama dan tanggal.
-            if (nama.isEmpty() || tanggal.isEmpty()) {
+            // Validasi tanggal.
+            if (tanggal.isEmpty()) {
                 JOptionPane.showMessageDialog(
-                        this, "Nama tanaman dan tanggal harus diisi.");
+                        this, "Tanggal harus diisi.");
+                inputTanggal.requestFocus();
                 return;
             }
 
@@ -200,13 +314,19 @@ public class Main extends JFrame {
                 return;
             }
 
-            // Polimorfisme: Perawatan dapat berupa Penyiraman atau Pemupukan.
+            // Polimorfisme: Perawatan dapat berupa Penyiraman, Pemupukan,
+            // Pemangkasan, atau Penyiangan.
             Perawatan perawatan;
+            String jenis = (String) pilihanPerawatan.getSelectedItem();
 
-            if ("Penyiraman".equals(pilihanPerawatan.getSelectedItem())) {
+            if ("Penyiraman".equals(jenis)) {
                 perawatan = new Penyiraman(nama, tanggal, catatan);
-            } else {
+            } else if ("Pemupukan".equals(jenis)) {
                 perawatan = new Pemupukan(nama, tanggal, catatan);
+            } else if ("Pemangkasan".equals(jenis)) {
+                perawatan = new Pemangkasan(nama, tanggal, catatan);
+            } else {
+                perawatan = new Penyiangan(nama, tanggal, catatan);
             }
 
             daftarPerawatan.add(perawatan);
@@ -219,15 +339,46 @@ public class Main extends JFrame {
                     perawatan.getCatatan()
             });
 
+            simpanData();
+
             // Mengosongkan form.
-            inputNama.setText("");
             inputTanggal.setText("");
             inputCatatan.setText("");
 
-            inputNama.requestFocus();
+            inputTanggal.requestFocus();
 
             JOptionPane.showMessageDialog(
                     this, "Jadwal berhasil disimpan.");
+        });
+
+        // Berjalan saat tombol Hapus Jadwal diklik.
+        tombolHapusJadwal.addActionListener(e -> {
+
+            int baris = tabel.getSelectedRow();
+
+            if (baris == -1) {
+                JOptionPane.showMessageDialog(
+                        this, "Pilih jadwal yang ingin dihapus terlebih dahulu.");
+                return;
+            }
+
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                    this,
+                    "Hapus jadwal yang dipilih?",
+                    "Konfirmasi Hapus",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (konfirmasi != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            daftarPerawatan.remove(baris);
+            modelPerawatan.removeRow(baris);
+
+            simpanData();
+
+            JOptionPane.showMessageDialog(
+                    this, "Jadwal berhasil dihapus.");
         });
 
         return panel;
