@@ -37,12 +37,12 @@ Pemilik tanaman sering lupa menyiram dan memupuk tepat waktu. Kebutuhan tiap jen
 
 | Konsep | Penerapan |
 | --- | --- |
-| 🔒 **Enkapsulasi** | Atribut dibuat `private` (`nama`, `jenis` pada `Tanaman`; `namaTanaman`, `tanggal`, `catatan` pada `Perawatan`) dan diakses lewat getter/setter. |
+|  **Enkapsulasi** | Atribut dibuat `private` (`nama`, `jenis` pada `Tanaman`; `namaTanaman`, `tanggal`, `catatan` pada `Perawatan`) dan diakses lewat getter/setter. |
 | 🧬 **Pewarisan** | `TanamanHias` dan `TanamanBuah` mewarisi `Tanaman`; `Penyiraman`, `Pemupukan`, `Pemangkasan`, dan `Penyiangan` mewarisi `Perawatan`; `Main` mewarisi `JFrame`. |
-| 🎭 **Polimorfisme** | `getSaranPerawatan()` dan `getJenisPerawatan()` di-override di tiap kelas turunan. Di `Main`, objek disimpan sebagai tipe induk lalu dibuat sesuai pilihan pengguna. |
-| 🎨 **Abstraksi** | `Tanaman` dan `Perawatan` adalah abstract class dengan metode abstrak yang wajib diisi kelas turunan. |
+|  **Polimorfisme** | `getSaranPerawatan()` dan `getJenisPerawatan()` di-override di tiap kelas turunan. Di `Main`, objek disimpan sebagai tipe induk lalu dibuat sesuai pilihan pengguna. |
+|  **Abstraksi** | `Tanaman` dan `Perawatan` adalah abstract class dengan metode abstrak yang wajib diisi kelas turunan. |
 
-## 🏗️ Struktur Kelas
+##  Struktur Kelas
 
 ```
 Tanaman (abstract)
@@ -75,12 +75,12 @@ Main (extends JFrame)
 
 ## 🛠️ Teknologi
 
-- ☕ Java (JDK 8 atau lebih baru)
-- 🖼️ Java Swing: `JFrame`, `JTabbedPane`, `JPanel`, `JTable`, `JTextField`, `JComboBox`, `JButton`, `JOptionPane`
-- 📆 `SimpleDateFormat` untuk validasi tanggal
-- 💾 Data aktif disimpan di `ArrayList` dan `DefaultTableModel`, lalu disimpan permanen ke file teks memakai `java.nio.file` (`Files`)
-- 📈 Metode pengembangan: Waterfall
-- 🐙 Git dan GitHub untuk penyimpanan kode
+- Java (JDK 8 atau lebih baru)
+- Java Swing: `JFrame`, `JTabbedPane`, `JPanel`, `JTable`, `JTextField`, `JComboBox`, `JButton`, `JOptionPane`
+- `SimpleDateFormat` untuk validasi tanggal
+- Data aktif disimpan di `ArrayList` dan `DefaultTableModel`, lalu disimpan permanen ke file teks memakai `java.nio.file` (`Files`)
+- Metode pengembangan: Waterfall
+- Git dan GitHub untuk penyimpanan kode
 
 ## 🚀 Cara Menjalankan
 
@@ -99,17 +99,17 @@ Atau buka folder di IDE Java (NetBeans, VS Code, IntelliJ IDEA) lalu jalankan `M
 
 ## 📝 Cara Penggunaan
 
-**➕ Menambah tanaman**
+**Menambah tanaman**
 1. Buka tab **Data Tanaman**.
 2. Ketik nama di kolom **Nama Tanaman**.
 3. Pilih **Jenis**: Tanaman Hias atau Tanaman Buah.
 4. Klik **Tambah Tanaman**. Tanaman muncul di tabel beserta saran perawatannya.
 
-**🗑️ Menghapus tanaman**
+**Menghapus tanaman**
 1. Di tab **Data Tanaman**, klik baris tanaman yang ingin dihapus.
 2. Klik **Hapus Tanaman**, lalu konfirmasi. Jadwal milik tanaman itu ikut terhapus.
 
-**📅 Mencatat jadwal perawatan**
+**Mencatat jadwal perawatan**
 1. Buka tab **Jadwal Perawatan**.
 2. Pilih **Nama Tanaman** dari combo box (tambahkan tanaman dulu di tab Data Tanaman jika kosong).
 3. Pilih **Jenis Perawatan**: Penyiraman, Pemupukan, Pemangkasan, atau Penyiangan.
@@ -117,7 +117,7 @@ Atau buka folder di IDE Java (NetBeans, VS Code, IntelliJ IDEA) lalu jalankan `M
 5. Isi **Catatan** (opsional).
 6. Klik **Simpan Jadwal**. Jadwal muncul di tabel.
 
-**🗑️ Menghapus jadwal**
+**Menghapus jadwal**
 1. Di tab **Jadwal Perawatan**, klik baris jadwal yang ingin dihapus.
 2. Klik **Hapus Jadwal**, lalu konfirmasi.
 
@@ -129,15 +129,15 @@ Pengujian dilakukan dengan metode black-box pada 7 skenario: tambah tanaman hias
 
 ## 🚧 Keterbatasan
 
-- 📁 Data disimpan di file teks pada folder `data/` di lokasi program dijalankan, jadi tidak dibagikan antar komputer.
-- ✏️ Belum ada fitur ubah (edit) data; data yang salah harus dihapus lalu diinput ulang.
-- 📆 Validasi tanggal hanya memeriksa format dan keberadaan tanggal di kalender, belum memeriksa apakah tanggal sudah lewat.
+- Data disimpan di file teks pada folder `data/` di lokasi program dijalankan, jadi tidak dibagikan antar komputer.
+- Belum ada fitur ubah (edit) data; data yang salah harus dihapus lalu diinput ulang.
+- Validasi tanggal hanya memeriksa format dan keberadaan tanggal di kalender, belum memeriksa apakah tanggal sudah lewat.
 
 ## 🔮 Rencana Pengembangan
 
-- ✏️ Fitur ubah (edit) data tanaman maupun jadwal.
-- 🔍 Pencarian tanaman dan status jadwal.
-- 🗄️ Penyimpanan ke basis data.
+- Fitur ubah (edit) data tanaman maupun jadwal.
+- Pencarian tanaman dan status jadwal.
+- Penyimpanan ke basis data.
 
 ## 👥 Tim Pengembang (Kelompok 7)
 
